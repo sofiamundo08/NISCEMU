@@ -1159,13 +1159,28 @@ $('#q').addEventListener('input',e=>{S.q=e.target.value;S.limit=8;renderExplore(
 $('#city').addEventListener('change',e=>{S.city=e.target.value;applySearch(false)});
 $('#when').addEventListener('change',e=>{S.when=e.target.value;S.eve=false;applySearch(false)});
 window.addEventListener('scroll',()=>$('#nav').classList.toggle('stuck',window.scrollY>8),{passive:true});
-
+let RN=100;const RM={};
+function addRemote(rows){
+  rows.forEach(r=>{
+    if(RM[r.id])return;const v=r.venues;let vv=VN[v.name];
+    if(!vv){vv={id:'v'+(RN++),name:v.name,type:v.type||'Locale',city:v.city,cat:r.category,since:new Date(v.created_at).getFullYear(),bio:v.bio||'',pal:CATPAL[r.category][0],up:[],past:[]};
+      VEN.push(vv);VN[vv.name]=vv;VBY[vv.id]=vv;mkArt(vv.id,vv.cat,vv.pal)}
+    const d=new Date(r.starts_at),day=new Date(d);day.setHours(0,0,0,0);
+    const e={id:'e'+(RN++),vid:vv.id,city:r.city,cat:r.category,date:day,time:d.toTimeString().slice(0,5),price:+r.price,solo:r.solo,going:0,title:r.title,venue:v.name,tags:[],desc:r.description||'',pal:CATPAL[r.category][0]};
+    e.hay=norm([e.title,e.venue,C[e.city][0],CN[e.cat],e.desc,e.solo?'da soli solo':'',e.price===0?'gratis gratuito':''].join(' '));
+    EV.push(e);RM[r.id]=e;vv.up.push(e);mkArt(e.id,e.cat,e.pal);
+  });
+  st.textContent=cssRules.join('\n');
+  renderCats();renderExplore();renderToday();buildMap();renderWeekend();
+}
+window.NISCEMU={C,CN,addRemote};
 /* ---------- avvio ---------- */
 setupHero();renderCats();renderExplore();renderToday();renderPlaces();buildMap();renderWeekend();renderPosts();updateBadge();syncUI();
 window.addEventListener('hashchange',route);
 route();
 })();
 </script>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="niscemu-backend.js"></script>
 </body>
 </html>
